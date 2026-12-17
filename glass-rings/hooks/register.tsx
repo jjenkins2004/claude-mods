@@ -30,8 +30,8 @@ const ANCHORS = {
 // the Ring hue option recolors them with the rings; everything else is neutral grey.
 // The glass is clear, with no blur, since the app's blur softens the rings behind the conversation
 // too, not only behind its sidebar and title bar. Claude's words and the tool rows get no box: the
-// shader darkens the rings behind the conversation's column instead. The person's messages sit on a
-// nearly opaque card, its corner nearest them tucked in.
+// shader dims the rings instead, all but the window's sides. The person's messages sit on a nearly
+// opaque card, its corner nearest them tucked in.
 function lookFor(h: number): ThemeSetArgs {
   const roles = {
     accent: oklch(0.8, 0.12, h),
@@ -71,16 +71,15 @@ function lookFor(h: number): ThemeSetArgs {
 // The rings the app shows where the shader doesn't play: on mobile, under
 // Reduce Motion, on weak GPUs, or when the shader fails. Each ring is a flat
 // band in the color `band` where the shader frames it in a 1512 by 945 window, as
-// dim as its glass. With no prompt box to follow, it darkens where the conversation's
-// column usually sits, right of the sidebar, as the shader's lane does.
+// dim as its glass, and dimmed again except near the window's sides, as the shader does.
 const stillFor = (band: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1512 945" preserveAspectRatio="xMidYMid slice">
-<defs><linearGradient id="lane"><stop offset="0.22" stop-opacity="0"/><stop offset="0.3" stop-opacity="0.65"/><stop offset="0.86" stop-opacity="0.65"/><stop offset="0.94" stop-opacity="0"/></linearGradient></defs>
+<defs><linearGradient id="dimmed"><stop offset="0" stop-opacity="0"/><stop offset="0.106" stop-opacity="0.65"/><stop offset="0.894" stop-opacity="0.65"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>
 <rect width="1512" height="945" fill="#000"/>
 <g fill="none">
 <ellipse cx="595" cy="461" rx="250" ry="100" transform="rotate(-9 595 461)" stroke="${band}" stroke-opacity="0.65" stroke-width="81"/>
 <ellipse cx="901" cy="482" rx="231" ry="85" transform="rotate(13 901 482)" stroke="${band}" stroke-opacity="0.65" stroke-width="81"/>
 </g>
-<rect width="1512" height="945" fill="url(#lane)"/>
+<rect width="1512" height="945" fill="url(#dimmed)"/>
 </svg>`
 
 export const register: Register = (on, options) => {

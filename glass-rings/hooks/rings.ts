@@ -3,7 +3,6 @@ import {
   atan,
   buffer,
   clamp,
-  composer,
   cos,
   dot,
   exp,
@@ -68,8 +67,8 @@ const CANVAS = vec2(45, 22.5) // mm: the part of the sensor the buffers cover, t
 const DIM = 0.65 // the shown color, against rings.py's: the same hues, darker, to sit behind the app
 const BOUNCES = 4 // inside the glass, per wavelength
 const TILT = 0.035 // rad, about 2 degrees: how far the rings turn toward a pointer at the window's edge
-const LANE = 0.35 // the rings' brightness behind the conversation's column, so words read on them with no box
-const FEATHER = 120 // points: how far the lane's darkening fades out past the prompt box's sides
+const MIDDLE = 0.35 // the rings' brightness away from the window's sides, so words read on them with no box in any pane
+const SIDES = 160 // points: how far in from the window's sides the rings brighten back from MIDDLE
 const DEGREE = 0.0174532925 // rad
 const CLAMP = 30 // the most one sample of light past the first surface may carry: Cycles' indirect clamp of 10, per channel
 
@@ -645,9 +644,9 @@ const lean = (): vec2 => {
 // smooths edges as Blender's pixel filter does, each at the mip level whose
 // texels are about half a pixel. During the first pass the level is at least
 // as coarse as the grid of cells filled so far, where 4 times alpha is the
-// share of cells filled and divides it out. Last, the rings darken in a lane over
-// the prompt box's width, where the conversation's column stands above it; a
-// window with no prompt box has no lane.
+// share of cells filled and divides it out. Last, the rings dim to MIDDLE except near
+// the window's sides: the shader learns where only one pane's prompt box is, so it
+// dims behind every pane alike.
 const show = picture((p: Pixel) => {
   const aspect = size.x / size.y
   const across = (aspect * max(RINGS.x / max(aspect, NARROW), RINGS.y)) / FILL
@@ -666,12 +665,8 @@ const show = picture((p: Pixel) => {
   }
   const color = f < firstFrames() ? vec3(sum.rgb / max(4 * sum.a, 1e-6)) : vec3(sum.rgb / 4)
   const fade = clamp(f / 15, 0, 1)
-  const feather = FEATHER / size.x
-  const lane =
-    smoothstep(composer.x - feather, composer.x, p.uv.x) *
-    (1 - smoothstep(composer.z, composer.z + feather, p.uv.x)) *
-    step(1e-3, composer.z - composer.x)
-  return vec4(vec3(encode(turnHue(agx(color), hue.turn * DEGREE)) * DIM * fade * mix(1, LANE, lane)), 1)
+  const side = 1 - smoothstep(0, SIDES / size.x, min(p.uv.x, 1 - p.uv.x))
+  return vec4(vec3(encode(turnHue(agx(color), hue.turn * DEGREE)) * DIM * fade * mix(MIDDLE, 1, side)), 1)
 })
 
 export default shader({ fps: 30, passes: [clock, tries, seen, need, pick, fronts, spots, land, fine, show] })

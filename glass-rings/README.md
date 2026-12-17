@@ -12,8 +12,8 @@ wavelengths, Cycles' indirect clamp, the AgX view) into a canvas fixed around th
 texel a Retina pixel in a 1512 by 945 window. After the start the rings fade in soft, are whole
 within 2 seconds, and their edges and thin lines refine over the next 15 or so. The picture tilts up
 to about 2 degrees toward the pointer, as a flat card, and eases back once the mouse rests. The
-rings darken in a lane behind the conversation's column, so Claude's words and the tool rows sit on
-them with no box; the person's messages sit on a smoked card, nearly opaque. Type is the sans face
+rings dim everywhere except near the window's sides, so Claude's words and the tool rows sit on them with no box,
+in every pane; the person's messages sit on a smoked card, nearly opaque. Type is the sans face
 at 14/20. Weak GPUs, mobile and Reduce Motion get a still vector drawing of the rings. Terminal and
 editor sessions load the mod and draw nothing.
 
@@ -38,8 +38,7 @@ glass-rings/
   says why), and the message styles. The `ui.render` hook on `Backdrop` draws
   `<Shader module="./rings.ts" values={{ turn }}>` over `stillFor`'s drawing in the option's color.
   `turn` is the option's hue less `BAND`'s, the rendered lavender's, and `show` turns the picture's
-  hue by it in Oklab; the shader also reads the first two pointers, and `composer`, the prompt box:
-  `show` darkens the rings in a lane over its width.
+  hue by it in Oklab; the shader also reads the first two pointers.
 - `rings.ts` traces into `fine`, a canvas of `FINE` texels over `CANVAS`, the part of the camera's
   sensor around the rings, so it doesn't depend on the window; outside it the picture is black. The
   comment above `FINE` says how the spots are spread over frames, and each pass's comment its part,
@@ -83,8 +82,8 @@ glass-rings/
   larger than `RINGS`, or the rings' edges are cut off. `RINGS` is measured from the rings' outline
   on the sensor, twice their reach from its middle each way; measure it again when the scene changes.
   `stillFor`'s ellipses are drawn at this framing in a 1512 by 945 window: redraw them when `RINGS` or
-  `FILL` changes. Its lane is black at 1 − `LANE` over where the prompt box and `FEATHER` past it sit
-  in that window: change it with them.
+  `FILL` changes. Its dimming is black at 1 − `MIDDLE` except within `SIDES` of that window's sides:
+  change it with them.
 - ⚠️ Don't go back to sphere tracing: marching both rings for every exit ray overran the shader's
   unrolled-size limit and the cap. Don't start `enter`'s quartic far from the ring either: in 32-bit
   floats it picks wrong roots there.
@@ -95,11 +94,13 @@ glass-rings/
   and brightness, which keeps the reflection both leave out. Change both together. Its 2 by 2 spots
   look smooth only on a Retina screen; judge sharpness from a capture of the app's window at full
   size.
-- ⚠️ Nothing boxes Claude's words or the tool rows, so they stay readable only through the lane and,
-  where the shader doesn't play, `stillFor`'s lane. The app's own cards in the transcript
-  (the task list among them) go see-through under clear glass and no style reaches them; the lane
-  keeps them readable too.
-- ⚠️ The look (colors, glass, message styles, the lane and type) is designed in
+- ⚠️ Nothing boxes Claude's words or the tool rows, so they stay readable only through the rings'
+  dimming. It can't follow the conversation: the shader's one clue to the layout, `composer`, is the
+  main pane's prompt box alone, and the app stops updating it while an approval, a question, a menu
+  or a dialog is open anywhere in the window, so a split pane's words would sit on bright rings. The
+  app's own cards in the transcript (the task list among them) go see-through under clear glass and
+  no style reaches them; the dimming keeps them readable too.
+- ⚠️ The look (colors, glass, message styles, the dimming and type) is designed in
   `mockups/rings.html`'s window mock, which derives the same colors from the same hue; change both
   together. A role's lightness there is a guess: `makeColors` keeps a role's hue and takes its
   lightness from the stock ramp.

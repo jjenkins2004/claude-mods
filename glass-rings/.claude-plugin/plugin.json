@@ -1,0 +1,16 @@
+{
+  "name": "glass-rings",
+  "version": "0.1.0",
+  "description": "A dark theme for the desktop Code tab: two linked glass rings on black, ray-traced on the GPU, that tilt toward the mouse.",
+  "license": "MIT",
+  "userConfig": {
+    "ringHue": {
+      "type": "number",
+      "title": "Ring hue",
+      "description": "The rings' color as an Oklab hue in degrees, 0 to 359: about 30 red, 70 orange, 110 yellow, 145 green, 195 cyan, 260 blue, 330 pink. 276 is their own lavender. The app's accent and its git colors for modified files and merged pull requests follow it.",
+      "default": 276,
+      "min": 0,
+      "max": 359
+    }
+  }
+}

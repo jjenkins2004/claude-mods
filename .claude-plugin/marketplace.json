@@ -1,0 +1,5 @@
+{
+  "name": "claude-mods",
+  "owner": { "name": "Joshua Jenkins" },
+  "plugins": [{ "name": "glass-rings", "source": "./glass-rings" }]
+}

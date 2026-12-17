@@ -19,19 +19,33 @@ function role(own: number, L: number, h: number): string {
 
 const ANCHORS = {
   'surface-0': '#000000',
-  'surface-1': '#141414',
-  'surface-2': '#1c1c1c',
-  'surface-3': '#242424',
+  'surface-1': '#000000',
+  'surface-2': '#000000',
+  'surface-3': '#000000',
   'text-primary': '#ededed',
   'text-secondary': '#b0b0b0',
   'text-muted': '#8c8c8c',
 } as const
+// The ramp would fade these steps to black between `text-muted` and the black surfaces; held at the
+// greys a #242424 `surface-3` gives them, for icons and chart lines.
+const MID_GRAYS = {
+  450: '#7e7e7e',
+  500: '#707070',
+  550: '#636363',
+  600: '#565656',
+  650: '#494949',
+  700: '#3c3c3c',
+  750: '#303030',
+} as const
 // The look beside rings of hue h. The accent and the `modified` and `merged` git colors take h, so
 // the Ring hue option recolors them with the rings; everything else is neutral grey.
-// The glass is clear, with no blur, since the app's blur softens the rings behind the conversation
-// too, not only behind its sidebar and title bar. Claude's words and the tool rows get no box: the
-// shader dims the rings instead, all but the window's sides. The person's messages sit on a nearly
-// opaque card, its corner nearest them tucked in.
+// There is no glass. With any glass the app lays its tint, forced opaque, at 70% or more over each
+// split pane but the focused one, which hides the rings there. Without it the sidebar, title bar
+// and the strip behind the prompt are solid `surface-1`, and the message box and menus solid
+// `surface-3` (the app's `surface-popover`), so every surface is black like the page.
+// Claude's words and the tool rows get no box: the shader dims the rings instead, all but the
+// window's sides. The person's messages sit on a nearly opaque card, its corner nearest them tucked
+// in.
 function lookFor(h: number): ThemeSetArgs {
   const roles = {
     accent: oklch(0.8, 0.12, h),
@@ -45,7 +59,7 @@ function lookFor(h: number): ThemeSetArgs {
     only: 'dark',
     roles,
     dark: {
-      gray: { anchors: ANCHORS },
+      gray: { anchors: ANCHORS, stops: MID_GRAYS },
       git: {
         added: roles.success,
         removed: roles.danger,
@@ -59,7 +73,7 @@ function lookFor(h: number): ThemeSetArgs {
   })
   return {
     colors: theme,
-    backdrop: { scene: SCENE, glass: { blur: 0, tint: '#000000', opacity: 0 } },
+    backdrop: { scene: SCENE, glass: false },
     style: {
       Text: { fontFamily: ['sans'], fontSize: 14, lineHeight: 20 },
       Heading: { fontFamily: ['sans'], fontSize: 15, lineHeight: 20, fontWeight: 'medium' },

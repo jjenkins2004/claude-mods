@@ -2,8 +2,8 @@
 
 ## Module TL;DR
 
-A theme mod for the Claude desktop app's Code tab: two linked glass rings, centered on black behind
-clear glass. The app is neutral grey; only the accent and the `modified` and `merged` git colors
+A theme mod for the Claude desktop app's Code tab: two linked glass rings, centered on black, with
+no glass over them. The app is neutral grey; only the accent and the `modified` and `merged` git colors
 take the rings' hue, which the `ringHue` option (Ring hue, an Oklab hue in degrees, 276 by default)
 sets. The rings are a GPU shader port of the Blender scene `mockups/blender/rings.py` in
 custom-claude (outside this mod), framed smaller, shown dimmer and without the camera's reflection
@@ -34,8 +34,8 @@ glass-rings/
 
 - `register` reads the `ringHue` option once; a change to it reloads the module. `session.start`
   sends `lookFor(ringHue)` once with `$.theme.set`: colors from `makeColors`, picked in Oklab from
-  that hue, backdrop scene `glass-rings` with clear glass (blur 0, opacity 0; `lookFor`'s comment
-  says why), and the message styles. The `ui.render` hook on `Backdrop` draws
+  that hue, backdrop scene `glass-rings` with `glass: false` (`lookFor`'s comment says why), and
+  the message styles. The `ui.render` hook on `Backdrop` draws
   `<Shader module="./rings.ts" values={{ turn }}>` over `stillFor`'s drawing in the option's color.
   `turn` is the option's hue less `BAND`'s, the rendered lavender's, and `show` turns the picture's
   hue by it in Oklab; the shader also reads the first two pointers.
@@ -97,9 +97,11 @@ glass-rings/
 - ⚠️ Nothing boxes Claude's words or the tool rows, so they stay readable only through the rings'
   dimming. It can't follow the conversation: the shader's one clue to the layout, `composer`, is the
   main pane's prompt box alone, and the app stops updating it while an approval, a question, a menu
-  or a dialog is open anywhere in the window, so a split pane's words would sit on bright rings. The
-  app's own cards in the transcript (the task list among them) go see-through under clear glass and
-  no style reaches them; the dimming keeps them readable too.
+  or a dialog is open anywhere in the window, so a split pane's words would sit on bright rings. No
+  style reaches the app's own cards in the transcript (the task list among them); the dimming keeps
+  them readable too.
+- ⚠️ Keep `glass: false`; `lookFor`'s comment says why, and why every surface is black. Only the
+  window's first pane draws the theme, so that pane's session decides the glass for every pane.
 - ⚠️ The look (colors, glass, message styles, the dimming and type) is designed in
   `mockups/rings.html`'s window mock, which derives the same colors from the same hue; change both
   together. A role's lightness there is a guess: `makeColors` keeps a role's hue and takes its

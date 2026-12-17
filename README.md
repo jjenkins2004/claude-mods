@@ -27,6 +27,7 @@ marketplace with `jjenkins2004/claude-mods`, then Add plugin.
 ```
 claude-mods/
 ├── .claude-plugin/marketplace.json   # the marketplace: one entry per mod
+├── dev/                              # git-ignored: unpublished mods and the sandbox's marketplace
 └── glass-rings/                      # a mod: a whole plugin, with its own README
 ```
 
@@ -44,10 +45,8 @@ claude-mods/
   answers `Plugin "<mod>" not found in marketplace "claude-mods"`.
 - ⚠️ Validate and test each mod with the CLI its README names: `claude plugin validate <mod folder>`
   and `claude plugin test <mod folder>`, and `claude plugin validate .` for `marketplace.json`.
-- ⚠️ `glass-rings/` is a copy of `mods/glass-rings` in custom-claude, the author's own workspace:
-  change it there and copy it over whole, then put back the MIT notice above `enter` in
-  `hooks/rings.ts` and the `license` in `plugin.json`, which only this copy has. The mod names
-  files that aren't published here: the Blender scene `rings.py`, `spectrum.py` and the GLSL mock
-  `rings.html`, all under `mockups/` in custom-claude.
+- ⚠️ The author's clone sits at `mods/` in custom-claude, their own workspace; `dev/` has its own
+  README. `glass-rings` names files that aren't published here: the Blender scene `rings.py`,
+  `spectrum.py` and the GLSL mock `rings.html`, all under `mockups/` in custom-claude.
 - ⚠️ `glass-rings/hooks/make-colors.js` and `make-colors.d.ts` are Claude Code's own files, copied
   unchanged from its plugin-authoring skill; `LICENSE` does not cover them.

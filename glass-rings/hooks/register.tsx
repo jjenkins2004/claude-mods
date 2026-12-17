@@ -29,9 +29,9 @@ const ANCHORS = {
 // The look beside rings of hue h. The accent and the `modified` and `merged` git colors take h, so
 // the Ring hue option recolors them with the rings; everything else is neutral grey.
 // The glass is clear, with no blur, since the app's blur softens the rings behind the conversation
-// too, not only behind its sidebar and title bar. Messages and tool rows sit on nearly opaque
-// cards, so the rings ghost behind the words, which stay readable, each message's corner nearest
-// its speaker tucked in.
+// too, not only behind its sidebar and title bar. Claude's words and the tool rows get no box: the
+// shader darkens the rings behind the conversation's column instead. The person's messages sit on a
+// nearly opaque card, its corner nearest them tucked in.
 function lookFor(h: number): ThemeSetArgs {
   const roles = {
     accent: oklch(0.8, 0.12, h),
@@ -62,10 +62,8 @@ function lookFor(h: number): ThemeSetArgs {
     backdrop: { scene: SCENE, glass: { blur: 0, tint: '#000000', opacity: 0 } },
     style: {
       Text: { fontFamily: ['sans'], fontSize: 14, lineHeight: 20 },
-      Heading: { color: '#ffffff', fontFamily: ['sans'], fontSize: 15, lineHeight: 20, fontWeight: 'medium' },
+      Heading: { fontFamily: ['sans'], fontSize: 15, lineHeight: 20, fontWeight: 'medium' },
       UserMessage: { backgroundColor: '#262626e6', borderColor: '#ffffff26', borderWidth: 1, radius: [14, 14, 4, 14], paddingX: 16, paddingY: 10 },
-      AssistantMessage: { backgroundColor: '#141414e0', borderColor: '#ffffff17', borderWidth: 1, radius: [4, 14, 14, 14], paddingX: 18, paddingY: 12 },
-      ToolUse: { backgroundColor: '#141414e0', radius: 8, paddingX: 10, paddingY: 7 },
     },
   }
 }
@@ -73,13 +71,16 @@ function lookFor(h: number): ThemeSetArgs {
 // The rings the app shows where the shader doesn't play: on mobile, under
 // Reduce Motion, on weak GPUs, or when the shader fails. Each ring is a flat
 // band in the color `band` where the shader frames it in a 1512 by 945 window, as
-// dim as its glass.
+// dim as its glass. With no prompt box to follow, it darkens where the conversation's
+// column usually sits, right of the sidebar, as the shader's lane does.
 const stillFor = (band: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1512 945" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="lane"><stop offset="0.22" stop-opacity="0"/><stop offset="0.3" stop-opacity="0.65"/><stop offset="0.86" stop-opacity="0.65"/><stop offset="0.94" stop-opacity="0"/></linearGradient></defs>
 <rect width="1512" height="945" fill="#000"/>
 <g fill="none">
 <ellipse cx="595" cy="461" rx="250" ry="100" transform="rotate(-9 595 461)" stroke="${band}" stroke-opacity="0.65" stroke-width="81"/>
 <ellipse cx="901" cy="482" rx="231" ry="85" transform="rotate(13 901 482)" stroke="${band}" stroke-opacity="0.65" stroke-width="81"/>
 </g>
+<rect width="1512" height="945" fill="url(#lane)"/>
 </svg>`
 
 export const register: Register = (on, options) => {

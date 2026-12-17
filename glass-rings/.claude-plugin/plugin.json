@@ -1,6 +1,6 @@
 {
   "name": "glass-rings",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A dark theme for the desktop Code tab: two linked glass rings on black, ray-traced on the GPU, that tilt toward the mouse.",
   "license": "MIT",
   "userConfig": {

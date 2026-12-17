@@ -20,13 +20,15 @@ const engine = (on: On): ThemeSetArgs[] => {
   return looks
 }
 
-test('the look is the rings behind clear glass, with messages on smoked cards', async ($, on) => {
+test("the look is the rings behind clear glass, with no box on Claude's words or the tool rows", async ($, on) => {
   const looks = engine(on)
 
   await $.session.start(START)
 
   expect(looks[0]?.backdrop).toEqual({ scene: 'glass-rings', glass: { blur: 0, tint: '#000000', opacity: 0 } })
-  expect(looks[0]?.style?.AssistantMessage).toEqual(expect.objectContaining({ backgroundColor: '#141414e0' }))
+  expect(looks[0]?.style?.AssistantMessage).toBeUndefined()
+  expect(looks[0]?.style?.ToolUse).toBeUndefined()
+  expect(looks[0]?.style?.UserMessage).toEqual(expect.objectContaining({ backgroundColor: '#262626e6' }))
 })
 
 test('the desktop backdrop plays the shader over the still rings', async $ => {
